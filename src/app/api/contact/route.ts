@@ -71,7 +71,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, id: docRef.id }, { status: 201 });
   } catch (err) {
     const code = (err as { code?: string })?.code ?? "unknown";
-    console.error("[/api/contact] Firestore write error:", code);
+    const detail = err instanceof Error ? err.message : "Unexpected error";
+    console.error("[/api/contact] Firestore write error:", code, detail);
     return NextResponse.json(
       { ok: false, error: "Unable to save inquiry right now. Please try again or email directly." },
       { status: 500 }
