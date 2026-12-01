@@ -244,11 +244,11 @@ export function ContactPageClient() {
 
               <div className="ct-card" data-b="fade" data-label="GitHub">
                 <span className="mono-label">Code &amp; deployments</span>
-                <a className="ct-card-val" href="https://github.com/PraveenBujji2005" target="_blank" rel="noreferrer">
+                <a className="ct-card-val" href="https://github.com/PraveenBujji2005" target="_blank" rel="noopener noreferrer">
                   github.com/PraveenBujji2005
                 </a>
                 <div className="ct-card-btns">
-                  <a className="ct-copy" href="https://github.com/PraveenBujji2005" target="_blank" rel="noreferrer">
+                  <a className="ct-copy" href="https://github.com/PraveenBujji2005" target="_blank" rel="noopener noreferrer">
                     View GitHub ↗
                   </a>
                   <Link className="ct-copy" href="/#work">

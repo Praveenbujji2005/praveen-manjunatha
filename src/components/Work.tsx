@@ -85,7 +85,12 @@ function WorkCard({ item, index, wide }: { item: WorkItem; index: number; wide: 
   return (
     <article className={`wk-card${wide ? " wide" : ""}`}>
       {item.url ? (
-        <a className="wk-card-link" href={item.url} aria-label={`${item.name} — ${item.what} (${item.url})`}>
+        <a
+          className="wk-card-link"
+          href={item.url}
+          rel="noopener noreferrer"
+          aria-label={`${item.name} — ${item.what} (${item.url})`}
+        >
           {inner}
         </a>
       ) : (

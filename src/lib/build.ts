@@ -39,8 +39,32 @@ export function prepare(root: HTMLElement) {
   });
 }
 
-const AGENT = (i: number) =>
-  `<span class="ripple"></span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 2.5l15 8.2-6.6 1.6-3.1 6.9z"/></svg>${i % 2 === 0 ? `<span class="tag">agent·${String(i + 1).padStart(2, "0")}</span>` : ""}`;
+const createAgentNode = (i: number) => {
+  const wrap = document.createElement("div");
+  wrap.className = `agent${i % 3 === 2 ? " inv" : ""}`;
+
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  wrap.appendChild(ripple);
+
+  const svgNs = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNs, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  const path = document.createElementNS(svgNs, "path");
+  path.setAttribute("d", "M4 2.5l15 8.2-6.6 1.6-3.1 6.9z");
+  svg.appendChild(path);
+  wrap.appendChild(svg);
+
+  if (i % 2 === 0) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = `agent·${String(i + 1).padStart(2, "0")}`;
+    wrap.appendChild(tag);
+  }
+  return wrap;
+};
 
 type Opts = {
   /** agent elements to use (the hero's); otherwise `count` are made for this build */
@@ -62,8 +86,20 @@ export function buildScene(root: HTMLElement, o: Opts = {}) {
 
   // the scaffolding layer, with its own agents unless given some (removed again when the build ends)
   const layer = document.createElement("div"); layer.className = "bp bp-made"; root.appendChild(layer);
-  const make = (cls: string, html = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; layer.appendChild(d); return d; };
-  const agents = o.agents ?? Array.from({ length: o.count ?? 10 }, (_, i) => make(`agent${i % 3 === 2 ? " inv" : ""}`, AGENT(i)));
+  const make = (cls: string, text = "") => {
+    const d = document.createElement("div");
+    d.className = cls;
+    if (text) d.textContent = text;
+    layer.appendChild(d);
+    return d;
+  };
+  const agents =
+    o.agents ??
+    Array.from({ length: o.count ?? 10 }, (_, i) => {
+      const a = createAgentNode(i);
+      layer.appendChild(a);
+      return a;
+    });
   const N = agents.length;
 
   const uniq = (a: number[]) => a.map(Math.round).sort((x, y) => x - y).filter((v, i, s) => !i || v - s[i - 1] > 24);
@@ -74,7 +110,11 @@ export function buildScene(root: HTMLElement, o: Opts = {}) {
   const crosses = xs.flatMap((x, i) => ys.filter((_, j) => (i + j) % 3 === 0).map((y) => ({ x, y }))).slice(0, 14)
     .map(({ x, y }) => { const c = make("cross", "+"); gsap.set(c, { x, y, opacity: 0, scale: 0.4 }); return c; });
   const skel = parts.map((p, i) => {
-    const b = boxes[i], s = make("sk", `<span>${p.dataset.label || p.dataset.b} · ${Math.round(b.w)}×${Math.round(b.h)}</span>`);
+    const b = boxes[i];
+    const s = make("sk");
+    const tag = document.createElement("span");
+    tag.textContent = `${p.dataset.label || p.dataset.b} · ${Math.round(b.w)}×${Math.round(b.h)}`;
+    s.appendChild(tag);
     gsap.set(s, { x: b.x, y: b.y, width: b.w, height: b.h, opacity: 0 });
     return s;
   });

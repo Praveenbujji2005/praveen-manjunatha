@@ -10,6 +10,18 @@ const MAX_BODY_BYTES = 16 * 1024;
 
 export async function POST(req: Request) {
   try {
+    const origin = req.headers.get("origin");
+    const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim();
+    if (origin && host) {
+      try {
+        if (new URL(origin).host !== host) {
+          return NextResponse.json({ ok: false, error: "Forbidden origin." }, { status: 403 });
+        }
+      } catch {
+        return NextResponse.json({ ok: false, error: "Invalid request origin." }, { status: 403 });
+      }
+    }
+
     const contentType = req.headers.get("content-type") ?? "";
     if (!contentType.includes("application/json")) {
       return NextResponse.json({ ok: false, error: "Content-Type must be application/json." }, { status: 415 });
@@ -27,10 +39,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
     }
 
-    const name = typeof body.name === "string" ? body.name.trim() : "";
-    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const name = typeof body.name === "string" ? body.name.replace(/[\x00-\x1F\x7F]/g, "").trim() : "";
+    const email = typeof body.email === "string" ? body.email.replace(/[\x00-\x1F\x7F]/g, "").trim() : "";
     const timeline = typeof body.timeline === "string" ? body.timeline.trim() : "";
-    const message = typeof body.message === "string" ? body.message.trim() : "";
+    const message = typeof body.message === "string" ? body.message.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim() : "";
     const rawScopes = Array.isArray(body.scopes) ? body.scopes : [];
     const scopes = rawScopes
       .filter((s): s is string => typeof s === "string")
